@@ -4,6 +4,7 @@
             [clojure.java.io :as io]
             [com.stuartsierra.component.repl :as cr]
             [io.pedestal.test :as pt]
+            [io.pedestal.http :as http]
             [datomic.client.api :as d]))
 
 (defn system [_]
