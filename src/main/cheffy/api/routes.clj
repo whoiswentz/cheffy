@@ -1,5 +1,5 @@
-(ns cheffy.routes
-  (:require [cheffy.recipes :as recipes]
+(ns cheffy.api.routes
+  (:require [cheffy.api.handlers.recipes :as recipes]
             [io.pedestal.http.route.definition.terse :as terse]))
 
 (defn upsert-recipe

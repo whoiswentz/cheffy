@@ -1,9 +1,10 @@
-(ns cheffy.components.database
+(ns cheffy.adapters.datomic
   (:require [clojure.edn :as edn]
             [clojure.java.io :as io]
             [com.stuartsierra.component :as component]
             [datomic.client.api :as d]
-            [io.pedestal.environment :refer [dev-mode?]]))
+            [io.pedestal.environment :refer [dev-mode?]]
+            [cheffy.ports.recipe-repository :as repository]))
 
 (defn ident-has-attr?
   [db ident attr]
@@ -17,7 +18,7 @@
       (tx (-> (io/resource "cheffy/schema.edn") (slurp) (edn/read-string)))
       (tx (-> (io/resource "cheffy/seed.edn") (slurp) (edn/read-string))))))
 
-(defrecord Database [config conn]
+(defrecord DatomicConnection [config conn]
   component/Lifecycle
 
   (start [component]
@@ -35,6 +36,6 @@
         (release-db (select-keys config [:system :db-name :mem]))))
     (assoc component :conn nil)))
 
-(defn service
+(defn connection
   [config]
-  (map->Database {:config config}))
+  (map->DatomicConnection {:config config}))

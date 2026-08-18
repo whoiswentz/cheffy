@@ -1,6 +1,6 @@
-(ns cheffy.components.api-server
+(ns cheffy.adapters.api-server
   (:require [cheffy.interceptors :as interceptors]
-            [cheffy.routes :as routes]
+            [cheffy.api.routes :as routes]
             [com.stuartsierra.component :as component]
             [io.pedestal.connector :as conn]
             [io.pedestal.connector.dev :as conn-dev]
@@ -18,10 +18,11 @@
       (conn/with-interceptors sys-interceptors)
       (conn/with-routes routes/routes)))
 
-(defrecord ApiServer [service-map service connector-map database]
+(defrecord ApiServer [service-map service connector-map recipe-repository]
   component/Lifecycle
   (start [component]
-    (let [conn-map (build-connector-map service-map [(interceptors/inject-database database)])]
+    (let [conn-map (build-connector-map service-map [(interceptors/inject-dependencies
+                                                       {:recipe-repository recipe-repository})])]
       (assoc component
              :connector-map conn-map
              :service (-> conn-map
